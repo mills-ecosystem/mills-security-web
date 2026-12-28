@@ -1,7 +1,8 @@
 package mills.security.web
 import mills.security.web.Principal
-import mills.web.Request
+import mills.web.HttpRequest
 import mills.web.Response
+import mills.web.HttpResponse
 import mills.web.HttpError
 import mills.web.Cookies
 import mills.security.web.jwt.Jwt
@@ -35,7 +36,7 @@ public class WebSecurity {
         while i < b.len() { raw.push(b[i]) i = i + 1 }
         return bytesText(raw)
     }
-    public method authorize(req: Request, scope: string): Result<Principal,HttpError> {
+    public method authorize(req: HttpRequest, scope: string): Result<Principal,HttpError> {
         let auth = req.headers.values("Authorization")
         var token = ""
         if auth.len() > 0 {
@@ -61,17 +62,17 @@ public class WebSecurity {
         this.logger.log(LogLevel.debug(),"mills.security.authorized")
         return Success<Principal>(user)
     }
-    public method protect(scope: string, handler: func(Request,Principal) -> Response): func(Request) -> Response {
-        return (req: Request) -> {
+    public method protect(scope: string, handler: func(HttpRequest,Principal) -> HttpResponse): func(HttpRequest) -> HttpResponse {
+        return (req: HttpRequest) -> {
             let result = this.authorize(req,scope)
             let reply = match result {
-                Success(user) -> handler(req,user),
+                Success(user) -> Response.from(handler(req,user)),
                 Failure(error) -> Response.problem(error)
             }
             reply.headers.add("X-Content-Type-Options","nosniff")
             reply.headers.add("Referrer-Policy","no-referrer")
             if reply.headers.values("Cache-Control").len() == 0 { reply.headers.add("Cache-Control","no-store") }
-            return reply
+            return HttpResponse.Custom(reply)
         }
     }
 }

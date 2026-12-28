@@ -5,10 +5,13 @@ O pacote `mills.security.web` aplica políticas a rotas de [Mills Web](https://g
 ```moi
 let security = WebSecurity(jwt,"https://shop.example",now,logger)
 let router = Router().withLogger(logger)
-router.on("POST","/orders",security.protect("orders.write",orders))
+let registered = router.on(
+    HttpRoute.POST("/orders",security.protect("orders.write",orders)),
+    HttpRoute.GET("/health",(request: HttpRequest) -> HttpResponse.Ok("ok"))
+)
 ```
 
-O handler recebe Request e Principal. A função now deve fornecer segundos Unix atuais em int64. Use um emissor, audiência e chave específicos da aplicação. Consulte [o exemplo executável](tests/Contracts.moi). A chave e o relógio do exemplo servem apenas para testes.
+O handler protegido recebe `HttpRequest` e `Principal` e retorna `HttpResponse`. A rota de saúde deste exemplo é pública. A função now deve fornecer segundos Unix atuais em int64. Use um emissor, audiência e chave específicos da aplicação. Consulte [o exemplo executável](tests/Contracts.moi). A chave e o relógio do exemplo servem apenas para testes.
 
 ## Política
 

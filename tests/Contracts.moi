@@ -1,8 +1,9 @@
 package tests
 import mills.security.web.WebSecurity
 import mills.security.web.Principal
-import mills.web.Request
-import mills.web.Response
+import mills.web.HttpRequest
+import mills.web.HttpResponse
+import mills.web.HttpRoute
 import mills.web.Router
 import mills.security.web.jwt.Jwt
 import moilang.library.logging.Logger
@@ -14,16 +15,16 @@ class Capture : LogSink {
     public method writeEvent(level: int32, message: string): void { events.push(message) }
 }
 func now(): int64 { return 100 }
-func orders(req: Request, who: Principal): Response { return Response.text(200,who.subject) }
+func orders(req: HttpRequest, who: Principal): HttpResponse { return HttpResponse.Ok(who.subject) }
 func main(): int {
     let sink = Capture()
     let jwt = Jwt(textBytes("0123456789abcdef0123456789abcdef"),"site","account")
     let token = jwt.issue("{\"iss\":\"site\",\"aud\":\"account\",\"sub\":\"ana\",\"exp\":120,\"scope\":\"read orders.write\"}",100)
     let security = WebSecurity(jwt,"https://shop.example",now,Logger(LogLevel.warn(),sink))
     let router = Router()
-    router.on("POST","/orders",security.protect("orders.write",orders))
+    if !router.on(HttpRoute.POST("/orders",security.protect("orders.write",orders))) { return 9 }
     let h = HttpHeaders()
-    let req = Request("POST","/orders","",h,"private")
+    let req = HttpRequest("POST","/orders","",h,"private")
     if router.dispatch(req).status() != 401 { return 1 }
     h.add("Cookie","__Host-session=" + token)
     if router.dispatch(req).status() != 403 { return 2 }
@@ -35,7 +36,7 @@ func main(): int {
     if router.dispatch(req).status() != 400 { return 5 }
     let api = HttpHeaders()
     api.add("Authorization","Bearer " + token)
-    let request = Request("POST","/orders","",api,"")
+    let request = HttpRequest("POST","/orders","",api,"")
     if router.dispatch(request).status() != 200 { return 6 }
     api.add("Authorization","Bearer " + token)
     if router.dispatch(request).status() != 400 { return 7 }
