@@ -1,0 +1,6 @@
+formatVersion: 1
+name: "mills-security-web"
+version: "0.1.0"
+rootPackage: "mills.security.web"
+sourceDir: "."
+libraryPaths: "../mills-web,../mills-jwt"

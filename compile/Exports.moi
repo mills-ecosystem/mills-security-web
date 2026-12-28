@@ -1,0 +1,3 @@
+package compile
+import mills.security.web.WebSecurity
+func main(): int { return 0 }
