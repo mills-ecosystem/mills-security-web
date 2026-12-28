@@ -1,0 +1,25 @@
+package tests
+import mills.jwt.Jwt
+import mills.jwt.Hmac
+import mills.jwt.Base64Url
+
+func main(): int {
+    let key = "0123456789abcdef0123456789abcdef"
+    let codec = Base64Url()
+    let mac = Hmac(textBytes(key))
+    if codec.encode(mac.sign("Mills")) != "Td7uILKbhd_taCiCZeDPfbCVyBqaIe_rCjp6JBC9s-g" { return 1 }
+    let service = Jwt(textBytes(key),"auth","orders")
+    let body = "{\"iss\":\"auth\",\"aud\":\"orders\",\"sub\":\"ana\",\"nbf\":90,\"exp\":120}"
+    let token = service.issue(body,100)
+    if token == "" || service.verify(token,100).isNone() { return 2 }
+    if service.verify(token,120).isSome() || service.verify(token,89).isSome() { return 3 }
+    let wrong = Jwt(textBytes(key),"auth","billing")
+    if wrong.verify(token,100).isSome() || wrong.issue(body,100) != "" { return 4 }
+    let data = textBytes(token)
+    data[data.len() - 1] = 33
+    if service.verify(bytesText(data),100).isSome() { return 5 }
+    if Jwt(textBytes("short"),"auth","orders").issue(body,100) != "" { return 6 }
+    if service.issue("{\"iss\":\"auth\",\"aud\":\"orders\",\"sub\":\"ana\",\"exp\":200,\"exp\":300}",100) != "" { return 7 }
+    if service.verify("eyJhbGciOiJub25lIn0.e30.",100).isSome() { return 8 }
+    return 0
+}
