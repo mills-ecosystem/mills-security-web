@@ -1,6 +1,6 @@
 # Mills Security Web
 
-O pacote `mills.security.web` aplica políticas a rotas de [Mills Web](https://github.com/mills-ecosystem/mills-web) com autenticação por [Mills JWT](https://github.com/mills-ecosystem/mills-jwt). Mantenha os três repositórios lado a lado para usar os caminhos de fontes do manifesto.
+O pacote `mills.security.web` aplica políticas a rotas de [Mills Web](https://github.com/mills-ecosystem/mills-web) com autenticação por [mills.security.web.jwt](jwt/README.md). Mantenha os dois repositórios lado a lado para usar os caminhos de fontes do manifesto.
 
 ```moi
 let security = WebSecurity(jwt,"https://shop.example",now,logger)
@@ -34,3 +34,7 @@ mkdir -p build
 ```
 
 [Licença Apache 2.0](LICENSE)
+
+## JWT isolado
+
+Importe `mills.security.web.jwt.Jwt`. O código e o manifesto próprio ficam em [jwt](jwt/). Para usar apenas assinatura e verificação, aponte library.paths ao diretório jwt e siga as instruções desse subpacote. Não é necessário instalar o Mills Web nesse caso. Ao migrar do antigo repositório independente, atualize o import e remova o caminho antigo.

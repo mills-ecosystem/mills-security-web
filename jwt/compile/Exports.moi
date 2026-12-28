@@ -1,0 +1,6 @@
+package compile
+import mills.security.web.jwt.Base64Url
+import mills.security.web.jwt.Hmac
+import mills.security.web.jwt.Jwt
+import mills.security.web.jwt.Sha256
+func main(): int { return 0 }
