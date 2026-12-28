@@ -1,4 +1,5 @@
 package tests
+import moilang.library.collections.list.ArrayList
 import mills.security.web.WebSecurity
 import mills.security.web.Principal
 import mills.web.HttpRequest
@@ -11,8 +12,8 @@ import moilang.library.logging.LogLevel
 import moilang.library.logging.LogSink
 import moilang.library.net.http.HttpHeaders
 class Capture : LogSink {
-    public var events: string[] = []
-    public method writeEvent(level: int32, message: string): void { events.push(message) }
+    public var events: ArrayList<string> = ArrayList<string>()
+    public method writeEvent(level: int32, message: string): void { this.events.add(message) }
 }
 func now(): int64 { return 100 }
 func orders(req: HttpRequest, who: Principal): HttpResponse { return HttpResponse.Ok(who.subject) }
@@ -40,6 +41,7 @@ func main(): int {
     if router.dispatch(request).status() != 200 { return 6 }
     api.add("Authorization","Bearer " + token)
     if router.dispatch(request).status() != 400 { return 7 }
-    if sink.events.len() != 5 || sink.events[1] != "mills.security.origin_denied" || sink.events[2] != "mills.security.scope_denied" { return 8 }
+    let events = sink.events.snapshot()
+    if events.len() != 5 || events[1] != "mills.security.origin_denied" || events[2] != "mills.security.scope_denied" { return 8 }
     return 0
 }

@@ -1,4 +1,5 @@
 package mills.security.web
+import moilang.library.collections.array.Array
 import mills.security.web.Principal
 import mills.web.HttpRequest
 import mills.web.Response
@@ -31,10 +32,10 @@ public class WebSecurity {
     private method bearer(value: string): string {
         let b = textBytes(value)
         if b.len() <= 7 || b.len() > 8199 || !Strings.startsWith(value,"Bearer ") { return "" }
-        var raw: int32[] = []
+        let raw = Array<int32>()
         var i = 7
-        while i < b.len() { raw.push(b[i]) i = i + 1 }
-        return bytesText(raw)
+        while i < b.len() { raw.append(b[i]) i = i + 1 }
+        return bytesText(raw.takeElements())
     }
     public method authorize(req: HttpRequest, scope: string): Result<Principal,HttpError> {
         let auth = req.headers.values("Authorization")

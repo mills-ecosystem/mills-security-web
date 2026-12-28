@@ -1,4 +1,5 @@
 package mills.security.web.jwt
+import moilang.library.collections.array.Array
 import mills.security.web.jwt.Hmac
 import mills.security.web.jwt.Base64Url
 import moilang.library.core.Option
@@ -63,13 +64,13 @@ public class Jwt {
         }
         let stop = bytes.len() - 44
         if stop <= i || bytes[stop] != 46 { return none }
-        var payload: int32[] = []
+        let payload = Array<int32>()
         while i < stop {
             if bytes[i] == 46 { return none }
-            payload.push(bytes[i])
+            payload.append(bytes[i])
             i = i + 1
         }
-        let encoded = bytesText(payload)
+        let encoded = bytesText(payload.takeElements())
         let signature = this.mac.sign(prefix + encoded)
         let expected = textBytes(this.codec.encode(signature))
         if expected.len() != 43 { return none }

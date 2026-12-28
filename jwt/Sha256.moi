@@ -1,4 +1,5 @@
 package mills.security.web.jwt
+import moilang.library.collections.array.Array
 // Adapted from mpkg PackageDigest (Apache-2.0). Emit bytes for HMAC.
 
 // SHA-256 over raw source bytes. Mask additions to unsigned 32-bit words.
@@ -17,19 +18,19 @@ public class Sha256 {
         // Read full blocks in place. Only the final one or two blocks need padding.
         let mask = (1 << 32) - 1
         let whole = source.len() - source.len() % 64
-        var data: int[] = []
+        let tail = Array<int>()
         var index = whole
-        while index < source.len() { data.push(source[index]); index = index + 1 }
-        data.push(128)
-        while data.len() % 64 != 56 { data.push(0) }
+        while index < source.len() { tail.append(source[index]); index = index + 1 }
+        tail.append(128)
+        while tail.count() % 64 != 56 { tail.append(0) }
         var shift = 56
         while shift >= 0 {
-            data.push(((source.len() * 8) >> shift) & 255)
+            tail.append(((source.len() * 8) >> shift) & 255)
             shift = shift - 8
         }
         var offset = 0
-        var words: int[] = []
-        while words.len() < 64 { words.push(0) }
+        let words = Array.filled(64,0)
+        let data = tail.takeElements()
         while offset < whole + data.len() {
             var round = 0
             while round < 16 {
@@ -85,16 +86,16 @@ public class Sha256 {
             state[7] = (state[7] + h) & mask
             offset = offset + 64
         }
-        var result: int[] = []
+        let result = Array<int>()
         index = 0
         while index < 8 {
             shift = 24
             while shift >= 0 {
-                result.push((state[index] >> shift) & 255)
+                result.append((state[index] >> shift) & 255)
                 shift = shift - 8
             }
             index = index + 1
         }
-        return result
+        return result.takeElements()
     }
 }
